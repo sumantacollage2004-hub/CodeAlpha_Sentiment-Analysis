@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentiScope — Sentiment Intelligence</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-icon">◎</span>
+      <span class="logo-text">SentiScope</span>
+    </div>
+    <nav class="nav-pills">
+      <button class="nav-btn active" data-tab="analyzer">Analyzer</button>
+      <button class="nav-btn" data-tab="batch">Batch Mode</button>
+      <button class="nav-btn" data-tab="dashboard">Dashboard</button>
+    </nav>
+    <div class="header-badge">AI-Powered</div>
+  </header>
+
+  <main>
+
+    <!-- ── ANALYZER TAB ── -->
+    <section id="tab-analyzer" class="tab active">
+      <div class="hero-line">
+        <h1>Decode the <em>emotion</em> behind every word.</h1>
+        <p class="subtitle">NLP-powered sentiment classification across reviews, social media & news.</p>
+      </div>
+
+      <div class="analyzer-layout">
+        <!-- Left: Input -->
+        <div class="card input-card">
+          <div class="card-header">
+            <span class="card-label">INPUT TEXT</span>
+            <div class="source-pills">
+              <button class="src-btn active" data-src="custom">Custom</button>
+              <button class="src-btn" data-src="amazon">Amazon</button>
+              <button class="src-btn" data-src="social">Social</button>
+              <button class="src-btn" data-src="news">News</button>
+            </div>
+          </div>
+
+          <textarea id="main-input" placeholder="Paste your text here — a review, tweet, news excerpt, or any content you want to analyze..."></textarea>
+
+          <div class="sample-strip" id="sample-strip">
+            <span class="sample-label">Try a sample →</span>
+            <button class="sample-chip" data-text="I absolutely love this product! It exceeded all my expectations. The quality is outstanding and delivery was super fast. Will definitely buy again!">⭐ Positive review</button>
+            <button class="sample-chip" data-text="Terrible experience. The product arrived broken and customer service was completely unhelpful. Never ordering from this company again.">💢 Negative review</button>
+            <button class="sample-chip" data-text="The central bank raised interest rates by 25 basis points today, citing persistent inflationary pressures while acknowledging slowing economic growth.">📰 News snippet</button>
+            <button class="sample-chip" data-text="Just got the new phone. Battery life is decent, camera is okay. Nothing groundbreaking but does the job.">💬 Neutral social</button>
+          </div>
+
+          <div class="input-footer">
+            <span id="char-count" class="char-count">0 characters</span>
+            <div class="actions">
+              <button class="btn-ghost" id="clear-btn">Clear</button>
+              <button class="btn-primary" id="analyze-btn">
+                <span class="btn-text">Analyze Sentiment</span>
+                <span class="btn-icon">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Results -->
+        <div class="results-panel" id="results-panel">
+          <div class="placeholder-state" id="placeholder">
+            <div class="placeholder-icon">◎</div>
+            <p>Your sentiment analysis will appear here.</p>
+          </div>
+
+          <div class="results-content hidden" id="results-content">
+
+            <!-- Sentiment Verdict -->
+            <div class="verdict-card" id="verdict-card">
+              <div class="verdict-top">
+                <span class="verdict-label">OVERALL SENTIMENT</span>
+                <span class="verdict-badge" id="verdict-badge">—</span>
+              </div>
+              <div class="verdict-score">
+                <span id="verdict-emoji" class="verdict-emoji">—</span>
+                <div class="score-bar-wrap">
+                  <div class="score-bar">
+                    <div class="score-fill" id="score-fill"></div>
+                  </div>
+                  <div class="score-labels">
+                    <span>Negative</span><span>Neutral</span><span>Positive</span>
+                  </div>
+                </div>
+                <span class="confidence-pct" id="confidence-pct">—</span>
+              </div>
+            </div>
+
+            <!-- Emotion Breakdown -->
+            <div class="card emotions-card">
+              <div class="card-label">EMOTION BREAKDOWN</div>
+              <div class="emotions-grid" id="emotions-grid"></div>
+            </div>
+
+            <!-- Key Phrases -->
+            <div class="card phrases-card">
+              <div class="card-label">KEY SENTIMENT DRIVERS</div>
+              <div class="phrases-list" id="phrases-list"></div>
+            </div>
+
+            <!-- Insight -->
+            <div class="card insight-card">
+              <div class="card-label">STRATEGIC INSIGHT</div>
+              <p id="insight-text" class="insight-text"></p>
+            </div>
+
+          </div>
+
+          <div class="loading-state hidden" id="loading-state">
+            <div class="loader-ring"></div>
+            <p class="loading-text">Analyzing sentiment<span class="dots"></span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BATCH TAB ── -->
+    <section id="tab-batch" class="tab">
+      <div class="hero-line">
+        <h1>Batch <em>analyze</em> multiple entries.</h1>
+        <p class="subtitle">Paste multiple lines — one entry per line — and get a full sentiment breakdown.</p>
+      </div>
+
+      <div class="batch-layout">
+        <div class="card batch-input-card">
+          <div class="card-label">BATCH INPUT <span style="opacity:.5; font-weight:400">(one item per line)</span></div>
+          <textarea id="batch-input" placeholder="Great product, fast delivery!&#10;Terrible quality, very disappointed.&#10;It's okay, nothing special.&#10;Absolutely love it, best purchase ever!&#10;Never buying from here again."></textarea>
+          <div class="input-footer">
+            <span id="batch-count" class="char-count">0 lines</span>
+            <button class="btn-primary" id="batch-analyze-btn">
+              <span class="btn-text">Analyze All</span>
+              <span class="btn-icon">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card batch-results-card">
+          <div class="card-label">BATCH RESULTS</div>
+          <div id="batch-results-area">
+            <div class="placeholder-state">
+              <div class="placeholder-icon" style="font-size:2rem">≡</div>
+              <p>Batch results will appear here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── DASHBOARD TAB ── -->
+    <section id="tab-dashboard" class="tab">
+      <div class="hero-line">
+        <h1>Sentiment <em>patterns</em> & trends.</h1>
+        <p class="subtitle">Understand public opinion across sources through aggregated sentiment data.</p>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card stat-card" id="stat-total">
+          <div class="stat-number" id="stat-total-num">0</div>
+          <div class="stat-label">Total Analyzed</div>
+        </div>
+        <div class="card stat-card positive-stat">
+          <div class="stat-number" id="stat-pos-num">0</div>
+          <div class="stat-label">Positive</div>
+        </div>
+        <div class="card stat-card neutral-stat">
+          <div class="stat-number" id="stat-neu-num">0</div>
+          <div class="stat-label">Neutral</div>
+        </div>
+        <div class="card stat-card negative-stat">
+          <div class="stat-number" id="stat-neg-num">0</div>
+          <div class="stat-label">Negative</div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-label">SENTIMENT DISTRIBUTION</div>
+          <div class="donut-wrap">
+            <svg id="donut-svg" viewBox="0 0 160 160" class="donut-svg">
+              <circle class="donut-bg" cx="80" cy="80" r="60" />
+              <circle class="donut-pos" id="donut-pos" cx="80" cy="80" r="60" />
+              <circle class="donut-neu" id="donut-neu" cx="80" cy="80" r="60" />
+              <circle class="donut-neg" id="donut-neg" cx="80" cy="80" r="60" />
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-item"><span class="dot dot-pos"></span>Positive</div>
+              <div class="legend-item"><span class="dot dot-neu"></span>Neutral</div>
+              <div class="legend-item"><span class="dot dot-neg"></span>Negative</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card history-card">
+          <div class="card-label">ANALYSIS HISTORY</div>
+          <div id="history-list" class="history-list">
+            <div class="placeholder-state" style="padding: 2rem 0">
+              <p style="font-size:.85rem">No analyses yet. Start from the Analyzer tab.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card insights-summary-card">
+          <div class="card-label">TOP EMOTIONS DETECTED</div>
+          <div id="top-emotions" class="top-emotions">
+            <div class="placeholder-state" style="padding: 2rem 0">
+              <p style="font-size:.85rem">Emotions will aggregate here as you analyze.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>SentiScope — Powered by Claude AI</span>
+    <span class="footer-sep">·</span>
+    <span>NLP Sentiment Intelligence Platform</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
